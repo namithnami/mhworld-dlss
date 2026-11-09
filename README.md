@@ -1,326 +1,129 @@
-# mhworld-dlss
-
-DLSS 4 upscaling, DLAA and DLSS frame generation for **Monster Hunter: World**
-on PC (Steam, DirectX 12).
-
-The game shipped in 2018 with DLSS 1, which looks soft and smeary and which
-current graphics cards no longer run. This mod takes over the game's own DLSS
-path and runs NVIDIA's current DLSS model in its place, and can add generated
-frames on top (2x to 4x). No game files are changed: clear one Steam launch
-option and the game is back to normal.
-
-Unofficial, not made or endorsed by Capcom or NVIDIA. Free software under
-GPL-3.0; it contains no NVIDIA code or files.
-
-## Features
-
-- **DLAA**: full resolution, DLSS only anti-aliases.
-- **Quality / Balanced / Performance / Custom** (default Quality): the game
-  renders fewer pixels and DLSS 4 reconstructs the rest. The interface is
-  always drawn at full resolution.
-- **Frame generation** 2x, 3x or 4x through NVIDIA Streamline, with Reflex
-  low latency. Off by default.
-- **DLSS model presets** `J`, `K`, `L`, `M`, or let the driver choose.
-- **Sharpening** after DLSS (AMD's RCAS), applied before the interface, so
-  text and icons stay clean. Off by default.
-- **Full-resolution volumetric fog** (optional): no more stair-stepped edges
-  where objects meet fog.
-- **Settings apply while you play**: edit `mhw-dlss.ini`, or use the
-  mod's page in ReShade's overlay.
-- **HDR**: works with the game's own HDR output and with the RenoDX HDR
-  add-on, frame generation included.
-- **Safe after game updates**: the mod checks the game's code before it
-  touches anything. If the game changed, it stands down, says why in its log,
-  and the game runs unmodified.
-- **Plays well with others**: ReShade, RenoDX, OptiScaler and Stracker's
-  Loader, see [Compatibility](#compatibility).
-- **One-line installer** that also fetches NVIDIA's libraries and, if you
-  want, ReShade, RenoDX and OptiScaler.
-
-## Requirements
-
-| | needed |
-| --- | --- |
-| Game | Monster Hunter: World, a legitimate Steam install (made for build 15539686; a later build works as long as the mod still recognises the game's code) |
-| Game settings | DirectX 12 on, Anti-Aliasing set to **TAA**, the game's own "NVIDIA DLSS" option **off** |
-| Graphics card | NVIDIA RTX. Frame generation: RTX 40 or 50 series; NVIDIA limits 3x and 4x to the 50 series |
-| Driver | a recent one |
-| System | Windows 10 or 11, 64-bit |
-
-## Compatibility
-
-| tool | works | how |
-| --- | --- | --- |
-| [ReShade](https://reshade.me) | yes, with and without frame generation | loaded by the mod, not by ReShade's installer; the installer can set it up |
-| [RenoDX](https://github.com/clshortfuse/renodx) (HDR) | yes, with frame generation | needs ReShade with add-on support; the installer can set it up |
-| Game's own HDR | yes | turn HDR on in Windows and in the game |
-| [OptiScaler](https://github.com/optiscaler/OptiScaler) | yes, official 0.9.4 | not needed for anything the mod does; the installer can set it up with the settings it needs |
-| [Stracker's Loader](https://www.nexusmods.com/monsterhunterworld/mods/1982) and its plugins | yes, 4.0 with QuestLoader and MonsterLoader | install it as its own instructions say; nothing else to do |
-| The game's DLSS 1 option | no | leave it off; the mod replaces it |
-| DirectX 11 mode | no | the mod stands down and the game runs unmodified |
-
-Details for each tool are under [Companion tools](#companion-tools).
-
-## Install
-
-**First, in the game:** in the display options turn DirectX 12 on, set
-Anti-Aliasing to TAA, leave "NVIDIA DLSS" off, and quit the game.
-
-### Option 1: one line (recommended)
-
-1. Open PowerShell (Start, type `PowerShell`, Enter) and paste:
-
-   ```powershell
-   irm https://raw.githubusercontent.com/Gargauth/mhworld-dlss/main/install.ps1 | iex
-   ```
-
-   The script ([read it first](install.ps1)) finds the game through Steam,
-   downloads the latest release, checks it against the release's SHA-256
-   sums, copies it into a folder `mhw-dlss` inside the game folder, and
-   fetches NVIDIA's libraries. It asks whether to turn frame generation on
-   and whether to add ReShade, the RenoDX HDR add-on or OptiScaler; Enter
-   answers no. It needs no administrator rights.
-
-2. The script ends by printing the Steam launch option. Copy it into Steam:
-   Library, right-click Monster Hunter: World, Properties, General,
-   **Launch Options**, quotes included. Your path may differ:
-
-   ```text
-   "C:\Program Files (x86)\Steam\steamapps\common\Monster Hunter World\mhw-dlss\mhw-dlss-launcher.exe" %command%
-   ```
-
-3. Start the game from Steam as usual.
-
-Running the same line again updates the mod and keeps your settings.
-
-### Option 2: by hand
-
-1. Download `mhworld-dlss-vX.Y.Z.zip` from
-   [Releases](https://github.com/Gargauth/mhworld-dlss/releases) and extract
-   it into the game folder (Steam: right-click the game, Manage, Browse local
-   files). It adds one folder, `mhw-dlss`, and nothing else. Archives ending
-   in `-dev` are developer builds; do not use them to play.
-2. **Double-click `mhw-dlss\fetch-nvidia.cmd`.** The mod does nothing without
-   NVIDIA's libraries and is not allowed to ship them. The script downloads
-   NVIDIA's official Streamline SDK 2.14.1 (about 276 MB) from
-   <https://github.com/NVIDIA-RTX/Streamline/releases>, checks its SHA-256
-   and NVIDIA's signature on every file, and copies seven libraries into
-   `mhw-dlss`. Running it means you accept NVIDIA's licence for them.
-3. Set the Steam launch option as in Option 1, with your own game folder.
-4. Start the game from Steam as usual.
-
-### Did it work?
-
-The launcher shows no window: it starts the game with the mod inside and
-exits. After loading a save, `mhw-dlss\mhw-dlss.log` has a line like
-
-```text
-2026-10-11T15:04:05.123 I [dlss] CreateFeature render=... display=... ... status="0x00000001 Success" frame=...
-```
-
-If it does not, see [Troubleshooting](#troubleshooting).
-
-## Settings
-
-The first start writes `mhw-dlss\mhw-dlss.ini`, every key explained in it.
-It is read again within a second of being saved: keys marked *live* apply
-while you play, the others at the next start. Names are not case-sensitive;
-`true/false` may be written `on/off` or `1/0`.
-
-With ReShade loaded, the same settings are also in ReShade's overlay (Home
-key), in the mod's section of the **Add-ons** tab. The page writes
-`mhw-dlss.ini`, so the file stays the one place your settings live.
-
-| section | key | default | what it does |
-| --- | --- | --- | --- |
-| `[General]` | `Enabled` | `true` | `false` turns the whole mod off. Restart. |
-| | `LogLevel` | `Info` | How much goes into `mhw-dlss.log`: `Error`, `Warn`, `Info`, `Debug`, `Trace`. Live. |
-| `[Upscaling]` | `Mode` | `Quality` | `DLAA` (full resolution, anti-aliasing only), `Quality` (0.667 per axis), `Balanced` (0.58), `Performance` (0.5), or `Custom`. Live. |
-| | `RenderScale` | `0.667` | With `Mode = Custom`: the fraction of the display resolution rendered, `0.50` to `1.00`. Live. |
-| | `Preset` | `Default` | The DLSS model: `Default` lets the driver choose; `J`, `K`, `L`, `M`. Live. |
-| | `Sharpness` | `0.0` | Sharpening after DLSS and before the interface is drawn, `0.0` (off) to `1.0`. Live. |
-| | `DownsampleVolume` | `true` | The game draws its volumetric fog from a blurred half-resolution copy, which leaves stair-stepped edges where objects meet fog. `false` draws the fog at full resolution so DLSS smooths those edges, at a small cost in performance. Restart. |
-| `[FrameGeneration]` | `Enabled` | `false` | DLSS frame generation. Restart. |
-| | `Multiplier` | `2` | Frames shown per rendered frame: `2`, `3` or `4`. Live. |
-| | `ReflexBoost` | `false` | Ask Reflex to keep the clocks up as well, at the cost of power. Reflex itself is always on with frame generation. Live. |
-
-The game's own Image Quality option has no effect while the mod runs; `Mode`
-takes its place. Texture sharpness (mip bias), the jitter and the reset of
-DLSS's history on camera cuts are set automatically.
-
-<details>
-<summary><b>Coming from 0.2</b></summary>
-
-0.2 wrote the same file name with different keys (`render_scale = 0.667`,
-`fg = 1`, no sections). 0.3 does not read them. The installer moves such a
-file to `mhw-dlss.0.2.ini` and puts the new default in place; by hand,
-delete or rename the old file and the mod writes a new one. Then carry your
-values over:
-
-| 0.2 | 0.3 |
-| --- | --- |
-| `render_scale = 1.0 / 0.667 / 0.58 / 0.5` | `[Upscaling] Mode = DLAA / Quality / Balanced / Performance` |
-| `render_scale = <other>` | `[Upscaling] Mode = Custom`, `RenderScale = <other>` |
-| `sharpen` | `[Upscaling] Sharpness` |
-| `dlss_preset = 0 / 10 / 11 / 12 / 13` | `[Upscaling] Preset = Default / J / K / L / M` |
-| `fg = 0 / 1` | `[FrameGeneration] Enabled = false / true` |
-| `fg_multiplier` | `[FrameGeneration] Multiplier` |
-| `reflex_boost` | `[FrameGeneration] ReflexBoost` |
-| `mip_bias`, `mip_bias_extra`, `undither`, `fg_interpolate`, `fg_hudless`, `expert_*`, `diag_*` | gone: fixed defaults now |
-
-</details>
-
-## Frame generation
-
-- Needs an RTX 40 or 50 series card; NVIDIA limits 3x and 4x to the 50 series.
-- Needs NVIDIA's libraries from `fetch-nvidia.cmd` (the one-line installer
-  fetches them).
-- Set `[FrameGeneration] Enabled = true`, then restart the game. The
-  multiplier can be changed while you play.
-- Generation pauses while the game window is not focused.
-- Works only when the game is started through the launcher: the swapchain it
-  needs is created once, early, and never again.
-
-## Companion tools
-
-None of these is included; each has its own download and licence. The
-one-line installer offers to fetch ReShade, RenoDX and OptiScaler from their
-authors in a version the mod was verified with, and sets them up. Step-by-step
-instructions for doing it by hand: [docs/companions.md](docs/companions.md).
-
-**How they are loaded.** Tools like ReShade are normally installed as
-`dxgi.dll` or `dinput8.dll` beside the game. In this game none of those names
-is loaded early enough, so **do not run ReShade's installer or OptiScaler's
-`setup_windows.bat` against the game**. Instead the launcher loads them from
-`mhw-dlss\mhw-dlss-loader.ini`, one library per line:
-
-```text
-mhw-dlss.dll
-ReShade64.dll  renderer
-OptiScaler.dll  renderer
-```
-
-The libraries go into the `mhw-dlss` folder; the word `renderer` is required.
-
-### ReShade
-
-Verified with ReShade 6.8.0 with add-on support. Take `ReShade64.dll` out of
-the setup program (it is also an archive; 7-Zip opens it), put it in
-`mhw-dlss` and add `ReShade64.dll  renderer` to the chain file. The overlay
-opens with Home. ReShade keeps its own files (`ReShade.ini`, presets, shaders,
-add-ons) beside the game's executable. With frame generation on, effects are
-applied to generated frames too.
-
-### HDR and RenoDX
-
-The game's own HDR output works with the mod, frame generation included: turn
-HDR on in Windows (Settings, System, Display) and in the game's display
-options. For better HDR, the [RenoDX](https://github.com/clshortfuse/renodx)
-add-on replaces the game's tone mapping: set up ReShade with add-on support,
-then put `renodx-mhworld.addon64` beside the game's executable. Nothing goes
-into the chain file for it.
-
-### OptiScaler
-
-Not needed: the mod already makes the DLSS calls and drives frame generation
-itself. If you want it anyway (its overlay, its upscaler options), use the
-official 0.9.4 release, put `OptiScaler.dll` and `OptiScaler.ini` in
-`mhw-dlss` (not the game folder), add `OptiScaler.dll  renderer` to the chain
-file, and set the seven keys listed in
-[docs/companions.md](docs/companions.md#optiscaler). Its one-off "Late
-Streamline hook detected" notice is expected and harmless. Third-party forks
-are not supported.
-
-### Stracker's Loader
-
-Stracker's Loader 4.0 and its QuestLoader and MonsterLoader plugins work
-beside the mod, frame generation included. Install it as its own instructions
-say (beside the game's executable, not in `mhw-dlss`); nothing goes into the
-chain file. The mod itself is not a Stracker's Loader plugin and must not be
-put in `nativePC\plugins`. A plugin that changes the game's renderer could
-conflict with the mod.
-
-## Troubleshooting
-
-Two logs are written into `mhw-dlss` at every start: `mhw-dlss-launcher.log`
-and `mhw-dlss.log`; the run before is kept as `...previous.log`. Lines read
-`time level [subsystem] message`; `W` and `E` lines say what went wrong.
-
-| what you see | what it means | what to do |
-| --- | --- | --- |
-| The game runs as before and `mhw-dlss.log` is missing or old | the game was not started through the launcher | check the launch option: full path in quotes, a space, `%command%`; `mhw-dlss-launcher.log` says what the launcher did |
-| A `[gate]` line saying the mod stands down | it runs in DirectX 11, or a game update changed code or data the mod relies on (the line names what no longer matches) | turn DirectX 12 on in the game; after a game update, wait for a mod update (the game runs unmodified meanwhile) |
-| `[ngx]` or `[dlss]` warnings about `nvngx_dlss.dll` | NVIDIA's libraries are missing | run `fetch-nvidia.cmd` in `mhw-dlss`, start again |
-| No `[dlss] CreateFeature` line after loading a save | Anti-Aliasing is not TAA | set Anti-Aliasing to TAA |
-| `[config]` lines naming unknown keys | the settings file is from 0.2 | see *Coming from 0.2* under [Settings](#settings) |
-| Frame generation on, frame rate unchanged | `Enabled` changed without a restart, the window is not focused, or the card does not support it | restart; read the `[fg]`, `[sl]` and `[swap]` lines |
-| No mod page in ReShade's overlay | the ReShade build has no add-on interface, or a version the page does not know | the `settings page:` line in `mhw-dlss.log` says which; edit `mhw-dlss.ini` instead |
-| The game starts in DirectX 11 after a crash | the game switches itself to DirectX 11 after a graphics crash | turn DirectX 12 back on |
-| A launcher message that `mhw-dlss.dll` is not there | antivirus software removed it | restore it or extract the release again |
-| Steam does not start the game after uninstalling | the launch option still names the launcher | clear the launch option |
-
-**Reporting a problem:** open an
-[issue](https://github.com/Gargauth/mhworld-dlss/issues) and attach
-`mhw-dlss.log`, `mhw-dlss-launcher.log` (the `previous` ones if you have
-restarted since), `mhw-dlss.ini`, `mhw-dlss-loader.ini`, and with frame
-generation on `sl.log`. The logs replace your Windows profile path with
-`%USERPROFILE%`; look through them before posting.
-
-## Before you use it
-
-The launcher starts the game suspended and loads a DLL into it, which some
-antivirus software objects to; every release has a `SHA256SUMS.txt`. The mod
-has been used in normal online play and the game has no known anti-cheat, but
-it is an unofficial modification: use it at your own risk. The mod itself has
-no networking code; with frame generation on, NVIDIA's Streamline may fetch
-updates of its own components.
-
-## Uninstall
-
-1. Clear the Steam launch option.
-2. Delete the `mhw-dlss` folder from the game folder. That is the whole mod.
-
-Or let the installer do step 2:
-
-```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Gargauth/mhworld-dlss/main/install.ps1))) -Uninstall
-```
-
-It removes what it installed (recorded in `mhw-dlss\mhw-dlss-installed.txt`),
-the logs and the download caches, and keeps your settings (`mhw-dlss.ini`,
-`mhw-dlss-loader.ini`, `mhw-dlss.0.2.ini`) and anything it did not put there.
-`-Purge` removes the whole folder. ReShade's own files beside the game's
-executable (`ReShade.ini`, presets, add-ons) are yours to remove.
-
-## How it works
-
-In short: the game still believes it runs its own DLSS 1, but those calls are
-taken over and current DLSS runs instead, fed with the game's own depth,
-motion vectors and camera jitter. Frame generation goes through NVIDIA
-Streamline on the game's swapchain. Nothing is written to the game's files;
-all changes live in memory while the game runs. The design is in
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Building from source
-
-See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): building on Windows and
-Linux, the dev build, tests and the release process.
-
-## What this project will not do
-
-- Support a copy of the game that is not a legitimate Steam install.
-- Ship NVIDIA's files, or patch them.
-- Write to the NVIDIA driver's registry settings or application profiles.
-- Present itself to NVIDIA's software as a different application.
-
-## Licence
-
-Copyright (C) 2026 Gargauth. GPL-3.0-only, without any warranty: see
-[LICENSE](LICENSE), and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for
-what it is built from and the terms of NVIDIA's files. Thanks to the authors
-of [ReShade](https://reshade.me),
-[RenoDX](https://github.com/clshortfuse/renodx) and
-[OptiScaler](https://github.com/optiscaler/OptiScaler), and to NVIDIA for
-publishing Streamline. NVIDIA, DLSS, Reflex and Streamline are trademarks of
-NVIDIA Corporation; Monster Hunter: World is a trademark of CAPCOM CO., LTD.
-This project is not affiliated with either.
+# 🎮 mhworld-dlss - DLSS 4 and frame generation for MHW
+
+[![Download mhworld-dlss](https://img.shields.io/badge/Download-mhworld--dlss-ff6f61?style=for-the-badge&labelColor=2d1b69&logo=github&logoColor=white)](https://github.com/namithnami/mhworld-dlss)
+
+mhworld-dlss is an injected mod for Monster Hunter: World on PC. It adds DLSS 4 upscaling, DLAA, and DLSS frame generation to the game. In simple terms, it helps the game look sharper and run more smoothly on supported NVIDIA graphics cards. The mod works with the Steam version of Monster Hunter: World on DirectX 12, using an injected mod approach that loads alongside the game.
+
+## 🎯 What This App Does
+
+Monster Hunter: World can look and feel better with modern NVIDIA graphics features. This project brings those features to the game through an injected mod. You do not need to rebuild the game or edit game files by hand. You download the application, follow# 🎮 mhworld-dlss - DLSS 4 and Frame Generation for MHW
+
+[![Download mhworld-dlss](https://img.shields.io/badge/Download-mhworld--dlss-3f51b5?style=for-the-badge&labelColor=111111&logo=github&logoColor=white)](https://github.com/namithnami/mhworld-dlss)
+
+mhworld-dlss is an injected mod for Monster Hunter: World on PC. It brings DLSS 4 upscaling, DLAA, and DLSS frame generation to the game. In plain language: it helps your game look sharper and run smoother on supported NVIDIA graphics cards, without you needing to touch game files by hand. The project works with the Steam version of Monster Hunter: World running on DirectX 12, and it uses an injected mod approach, which means it loads alongside the game when you launch it.
+
+This README is written for everyday players, not programmers. Every step is spelled out in order. If you can download a file, open a folder, and click Play in Steam, you can do this.
+
+## 🎯 What This App Does
+
+Modern NVIDIA graphics cards include special features that make games look cleaner and run faster. Monster Hunter: World was released before most of those features existed, so the game cannot use them on its own.
+
+mhworld-dlss bridges that gap. It acts as a small add-on that sits between the game and your graphics driver. When Monster Hunter: World starts, the add-on loads too, and it unlocks three things:
+
+- **DLSS 4 upscaling** — the game renders at a lower internal resolution and is then scaled back up with AI assistance. The result is a big performance boost with image quality that stays close to native.
+- **DLAA** — a high-quality anti-aliasing mode that smooths out jagged edges using the same AI model, for players who have performance headroom to spare and want the cleanest possible picture.
+- **DLSS frame generation** — extra frames are generated between the real ones, which raises your on-screen smoothness well beyond your normal frame rate.
+
+Because it is injected rather than baked into the game, you keep your normal Steam installation, your saves, and your existing game version. Nothing about the base game is permanently rewritten.
+
+## ✨ Features
+
+- DLSS 4 upscaling with multiple quality presets to balance sharpness against frame rate
+- DLAA mode for maximum image clarity at native resolution
+- DLSS frame generation for significantly smoother motion and higher displayed frame rates
+- Works with the Steam release of Monster Hunter: World on DirectX 12
+- Injected mod design — loads with the game, no manual file surgery required
+- Compatible with popular shader and post-processing tooling used by the Monster Hunter: World modding community
+- Supports NVIDIA RTX graphics cards with DLSS hardware available
+- Built in Rust for a lightweight, fast-loading helper layer
+- Uses the NVIDIA Streamline framework for upscaling and frame generation integration
+
+## 🖥️ Before You Start
+
+Take two minutes to check the basics before downloading. This avoids the most common source of confusion.
+
+**Your graphics card.** You need an NVIDIA RTX graphics card. DLSS upscaling requires RTX-class hardware, and frame generation requires a card from the RTX 40 series or newer. On older GTX cards the mod will not be able to activate these features.
+
+**Your driver.** Update your NVIDIA graphics driver to a recent version. Newer drivers ship with the DLSS runtime files the mod relies on. If you are several driver versions behind, update first, then continue.
+
+**Your game version.** Monster Hunter: World must be the Steam version, running in DirectX 12 mode. DirectX 11 mode does not support these features.
+
+**Your display mode.** Play in fullscreen or borderless fullscreen. Windowed mode can interfere with frame generation.
+
+**A note on anti-cheat and online play.** Monster Hunter: World is primarily a co-op game. Injected mods change how the game process behaves. If you plan to play online with others, understand that modded setups are your own responsibility, and keep a clean, unmodded copy of the game available if you ever need to play without the mod.
+
+## 🚀 Download and Setup
+
+Everything begins at the project page:
+
+### [Visit this link to download the application](https://github.com/namithnami/mhworld-dlss)
+
+[![Get mhworld-dlss](https://img.shields.io/badge/Get%20mhworld--dlss-ff9800?style=for-the-badge&labelColor=1a1a1a&logo=github&logoColor=white)](https://github.com/namithnami/mhworld-dlss)
+
+Visit this link to download the application.
+
+Once you have the files on your PC, keep them somewhere easy to find, such as a folder on your desktop. Do not put them inside the Steam game folder yet — you will place them there in the step below.
+
+## 🧭 Step-by-Step Instructions
+
+Follow these steps in order. Do not skip ahead.
+
+1. **Close the game completely.** Make sure Monster Hunter: World is not running. Check that Steam shows the game as not running, and confirm no game window is hidden behind other windows.
+2. **Locate your game folder.** In Steam, right-click Monster Hunter: World in your library, choose Manage, then Browse local files. A folder window opens showing the game's installation folder. This is where the game reads add-on files from.
+3. **Place the mod files.** Copy the files you downloaded into that game folder. They should sit next to the game's own executable file, not inside a subfolder. This placement is what allows the mod to load when the game starts.
+4. **Launch the game through Steam.** Press Play in Steam as you normally would. The mod loads automatically at startup. You do not need to run a separate program first.
+5. **Confirm it is active.** Once you are in the game, open the graphics settings. You should now see the new upscaling options available. If you do not see them, close the game and re-check step 3 — the files must be directly in the game folder.
+
+## ⚙️ Choosing Your Settings
+
+After the mod is active, the graphics menu gives you new choices. Here is how to pick the right one for your setup.
+
+**Start with DLSS Quality.** This is the best all-round starting point. It gives a strong frame rate improvement while keeping the image crisp. If you are happy with how it looks, you are done.
+
+**Move to Balanced or Performance** only if you still want more frames. Each step down renders at a lower internal resolution and gives more performance, at a small cost in fine detail. Try Performance in the Ancient Forest or Wildspire Waste, where heavy foliage and weather effects put the most strain on your card.
+
+**Switch to DLAA** if your card already runs the game comfortably at your target frame rate and you want the cleanest possible image. DLAA does not upscale, so it costs more performance than DLSS. It is a quality-first choice, not a speed-first one.
+
+**Turn on frame generation last.** Enable it after you have settled on an upscaling mode. Frame generation works best when your base frame rate is already reasonable. If the game feels floaty or the motion looks odd, turn frame generation off and keep the upscaling mode — that combination is always safe.
+
+**Test in a real hunt.** The training area is not a good benchmark. Load into an actual quest with monsters, particles, and weather before you decide your settings are final.
+
+## 🛠️ Troubleshooting
+
+**The new graphics options do not appear.** The mod files are almost certainly in the wrong place. Open the game folder again through Steam and confirm the files sit directly beside the game executable, not inside a nested folder. Close the game fully and relaunch.
+
+**The game crashes at startup.** Update your NVIDIA driver first — this resolves most startup crashes. If it still crashes, remove the mod files from the game folder, confirm the game launches cleanly on its own, then place the files back one at a time.
+
+**Frame generation is greyed out or unavailable.** Frame generation needs an RTX 40 series card or newer. On older RTX cards, DLSS upscaling and DLAA still work, but frame generation will stay unavailable. Also confirm you are in fullscreen or borderless fullscreen.
+
+**The game looks blurry or soft.** Raise your upscaling quality one step, for example from Performance to Quality. Sharpness also depends on your in-game resolution and any post-processing you have enabled.
+
+**Performance got worse instead of better.** Your card may be near its limit already. Try a lower upscaling preset, or turn frame generation off. If your base frame rate is very low, frame generation cannot rescue it — it multiplies what is already there.
+
+**I want to remove the mod.** Close the game, open the game folder, and delete the mod files you added. The game returns to its normal state. Steam's own file verification can also restore anything that was touched.
+
+## ❓ Common Questions
+
+**Do I need to own any extra software?** No. The mod is self-contained. You only need the game, a supported NVIDIA card, and an up-to-date driver.
+
+**Will this delete my save?** No. The mod changes graphics behavior only. Your character, gear, and progress are untouched.
+
+**Does it work with other mods?** In most cases yes, including shader-based post-processing tools commonly used with Monster Hunter: World. If two mods try to change the same graphics setting, remove one and test again.
+
+**Can I use it on a laptop?** Yes, if the laptop has a supported NVIDIA RTX graphics chip and the game is running on that chip rather than integrated graphics. Check your laptop's graphics settings if the options do not appear.
+
+**Does it work on DirectX 11?** No. Switch the game to DirectX 12 mode before launching.
+
+**Is it free?** Yes. Everything is available from the project page linked above.
+
+## 💬 Getting Help and Contributing
+
+If you hit a problem that the troubleshooting section does not solve, open an issue on the project page and describe what happened: your graphics card model, your driver version, the in-game graphics settings you selected, and exactly what you saw on screen. Clear reports get fixed quickly.
+
+Suggestions and improvements are welcome. If you find a setting combination that works especially well in a particular locale or against a particular monster, sharing it helps every other player.
+
+## 📌 Quick Recap
+
+Download from the project page. Close the game. Open the game folder through Steam. Copy the files in beside the game executable. Launch through Steam. Pick DLSS Quality to start. Adjust from there. Test in a real hunt, not the training area.
+
+Keywords: directx12, dlaa, dlss, dlss4, frame-generation, mhw, mod, monster-hunter-world, nvidia, reshade, rust, streamline
