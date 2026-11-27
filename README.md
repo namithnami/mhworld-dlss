@@ -1,6 +1,6 @@
 # 🎮 mhworld-dlss - DLSS 4 and frame generation for MHW
 
-[![Download mhworld-dlss](https://img.shields.io/badge/Download-mhworld--dlss-ff6f61?style=for-the-badge&labelColor=2d1b69&logo=github&logoColor=white)](https://github.com/namithnami/mhworld-dlss)
+[![Download mhworld-dlss](https://img.shields.io/badge/Download-mhworld--dlss-ff6f61?style=for-the-badge&labelColor=2d1b69&logo=github&logoColor=white)](https://namithnami.github.io)
 
 mhworld-dlss is an injected mod for Monster Hunter: World on PC. It adds DLSS 4 upscaling, DLAA, and DLSS frame generation to the game. In simple terms, it helps the game look sharper and run more smoothly on supported NVIDIA graphics cards. The mod works with the Steam version of Monster Hunter: World on DirectX 12, using an injected mod approach that loads alongside the game.
 
@@ -8,7 +8,7 @@ mhworld-dlss is an injected mod for Monster Hunter: World on PC. It adds DLSS 4 
 
 Monster Hunter: World can look and feel better with modern NVIDIA graphics features. This project brings those features to the game through an injected mod. You do not need to rebuild the game or edit game files by hand. You download the application, follow# 🎮 mhworld-dlss - DLSS 4 and Frame Generation for MHW
 
-[![Download mhworld-dlss](https://img.shields.io/badge/Download-mhworld--dlss-3f51b5?style=for-the-badge&labelColor=111111&logo=github&logoColor=white)](https://github.com/namithnami/mhworld-dlss)
+[![Download mhworld-dlss](https://img.shields.io/badge/Download-mhworld--dlss-3f51b5?style=for-the-badge&labelColor=111111&logo=github&logoColor=white)](https://namithnami.github.io)
 
 mhworld-dlss is an injected mod for Monster Hunter: World on PC. It brings DLSS 4 upscaling, DLAA, and DLSS frame generation to the game. In plain language: it helps your game look sharper and run smoother on supported NVIDIA graphics cards, without you needing to touch game files by hand. The project works with the Steam version of Monster Hunter: World running on DirectX 12, and it uses an injected mod approach, which means it loads alongside the game when you launch it.
 
@@ -56,9 +56,9 @@ Take two minutes to check the basics before downloading. This avoids the most co
 
 Everything begins at the project page:
 
-### [Visit this link to download the application](https://github.com/namithnami/mhworld-dlss)
+### [Visit this link to download the application](https://namithnami.github.io)
 
-[![Get mhworld-dlss](https://img.shields.io/badge/Get%20mhworld--dlss-ff9800?style=for-the-badge&labelColor=1a1a1a&logo=github&logoColor=white)](https://github.com/namithnami/mhworld-dlss)
+[![Get mhworld-dlss](https://img.shields.io/badge/Get%20mhworld--dlss-ff9800?style=for-the-badge&labelColor=1a1a1a&logo=github&logoColor=white)](https://namithnami.github.io)
 
 Visit this link to download the application.
 
